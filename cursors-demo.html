@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معاينة مؤشرات الفأرة</title>
+<link rel="stylesheet" href="assets/cursors/cursors.css">
+<style>
+  :root { --gold: #d9b26a; --ink: #f3e7cf; --bg: #120d0a; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink);
+    font: 16px/1.5 "Segoe UI", Tahoma, sans-serif;
+    background: radial-gradient(ellipse at top, #2a1c12 0%, var(--bg) 70%);
+  }
+  header { padding: 28px 24px 8px; text-align: center; }
+  h1 { margin: 0 0 4px; font-size: 30px; color: var(--gold); text-shadow: 0 0 18px rgba(217,178,106,.4); }
+  p.hint { margin: 0; opacity: .75; }
+  .sets { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 18px; }
+  .sets button {
+    font: inherit; color: var(--ink); padding: 8px 16px; border-radius: 8px;
+    background: linear-gradient(#3a2818, #22170e); border: 1px solid #6b4f2a;
+  }
+  .sets button[aria-pressed=true] { border-color: var(--gold); box-shadow: 0 0 14px rgba(217,178,106,.5); color: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 0 24px 24px; max-width: 1100px; margin: auto; }
+  .tile {
+    border: 1px solid #4a3620; border-radius: 10px; padding: 12px; text-align: center;
+    background: rgba(255,255,255,.03); transition: background .2s, border-color .2s;
+  }
+  .tile:hover { background: rgba(217,178,106,.08); border-color: var(--gold); }
+  .tile img { width: 72px; height: 72px; display: block; margin: 0 auto 6px; filter: drop-shadow(0 4px 6px #000a); }
+  .tile b { display: block; }
+  .tile code { font-size: 12px; opacity: .6; direction: ltr; display: inline-block; }
+  h2 { text-align: center; color: var(--gold); margin: 12px 0 4px; }
+  canvas { display: block; margin: 8px auto 40px; border: 1px solid #6b4f2a; border-radius: 10px; max-width: calc(100% - 32px); }
+  .row { text-align: center; padding-bottom: 8px; }
+  .row button { font: inherit; padding: 6px 14px; border-radius: 8px; background: #3a2818; color: var(--ink); border: 1px solid #6b4f2a; }
+</style>
+</head>
+<body>
+<header>
+  <h1>مؤشرات الفأرة</h1>
+  <p class="hint">اختر القلعة، ثم مرّر الفأرة على كل بطاقة لترى المؤشر الحقيقي. انقر في أي مكان لترى وميض النقر.</p>
+</header>
+<div class="sets" id="sets"></div>
+<div class="grid" id="grid"></div>
+
+<h2>ساحة تجريبية</h2>
+<p class="hint" style="text-align:center">العدو الأحمر ← هجوم، الحليف الأزرق ← دفاع، وحدتك الذهبية ← إمساك، الأرض ← تحريك</p>
+<div class="row"><button id="busyBtn">جرّب مؤشر الانتظار (ثانيتان)</button></div>
+<canvas id="field" width="900" height="300"></canvas>
+
+<script src="src/ui/cursors.js"></script>
+<script>
+  var cursors = GameCursors.create({ set: 'wizard', base: 'assets/cursors/' });
+  var NAMES = {
+    wizard: 'قلعة الساحر', lizardfolk: 'قلعة السحالي', dead: 'قلعة الموتى',
+    summoner: 'قلعة المستدعي', warlock: 'قلعة الورلوك'
+  };
+  var LABELS = {
+    'default': 'المؤشر الأساسي', busy: 'انتظار', grab: 'إمساك / تفاعل', cast: 'إلقاء تعويذة',
+    fortify: 'تحصين', attack: 'هجوم', 'attack-alt': 'هجوم سريع', defend: 'دفاع',
+    spellbook: 'كتاب التعاويذ', help: 'مساعدة', explore: 'استكشاف', target: 'تصويب',
+    move: 'تحريك', 'resize-diag': 'تغيير حجم قطري', 'resize-v': 'تغيير حجم عمودي'
+  };
+  var setsEl = document.getElementById('sets'), grid = document.getElementById('grid');
+
+  function render() {
+    var s = cursors.getSet();
+    setsEl.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.set === s); });
+    grid.innerHTML = '';
+    cursors.contexts.forEach(function (c) {
+      var t = document.createElement('div');
+      t.className = 'tile'; t.dataset.cursor = c;
+      t.innerHTML = '<img alt="" src="assets/cursors/' + s + '/hd/' + c + '.png"><b>' + LABELS[c] + '</b><code>' + c + '</code>';
+      grid.appendChild(t);
+    });
+  }
+  cursors.sets.forEach(function (s) {
+    var b = document.createElement('button');
+    b.textContent = NAMES[s]; b.dataset.set = s;
+    b.onclick = function () { cursors.setSet(s); render(); };
+    setsEl.appendChild(b);
+  });
+  render();
+
+  document.getElementById('busyBtn').onclick = function () {
+    cursors.whileBusy(new Promise(function (r) { setTimeout(r, 2000); }));
+  };
+
+  // Tiny battlefield showing canvas-based context switching.
+  var cv = document.getElementById('field'), g = cv.getContext('2d');
+  var units = [
+    { x: 160, y: 150, kind: 'ownUnit', color: '#d9b26a' },
+    { x: 330, y: 110, kind: 'ally', color: '#5aa9ff' },
+    { x: 620, y: 140, kind: 'enemy', color: '#e0434b' },
+    { x: 760, y: 200, kind: 'enemyRanged', color: '#ff8a4c' }
+  ];
+  function draw() {
+    var grd = g.createLinearGradient(0, 0, 0, cv.height);
+    grd.addColorStop(0, '#2b3a22'); grd.addColorStop(1, '#17200f');
+    g.fillStyle = grd; g.fillRect(0, 0, cv.width, cv.height);
+    g.strokeStyle = 'rgba(255,255,255,.05)';
+    for (var x = 0; x < cv.width; x += 50) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, cv.height); g.stroke(); }
+    for (var y = 0; y < cv.height; y += 50) { g.beginPath(); g.moveTo(0, y); g.lineTo(cv.width, y); g.stroke(); }
+    units.forEach(function (u) {
+      g.beginPath(); g.arc(u.x, u.y, 30, 0, Math.PI * 2);
+      g.fillStyle = u.color; g.shadowColor = u.color; g.shadowBlur = 18; g.fill(); g.shadowBlur = 0;
+    });
+  }
+  draw();
+  cv.addEventListener('mousemove', function (e) {
+    var r = cv.getBoundingClientRect();
+    var mx = (e.clientX - r.left) * cv.width / r.width, my = (e.clientY - r.top) * cv.height / r.height;
+    var hit = units.find(function (u) { return Math.hypot(u.x - mx, u.y - my) < 32; });
+    cursors.hover(hit ? hit.kind : 'tile', cv);
+  });
+  cv.addEventListener('mouseleave', function () { cursors.set(null, cv); });
+</script>
+</body>
+</html>
