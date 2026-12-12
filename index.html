@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Master of Monsters KING</title>
+  <link rel="preload" href="assets/img/bg-castle.jpg" as="image">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="cursor-warlock">
+
+  <!-- Full-viewport background layers (outside the scaled stage so they always cover the screen) -->
+  <div id="world">
+    <div class="bg-layer" id="bgLayer">
+      <img class="bg-img" src="assets/img/bg-castle.jpg" alt="">
+      <video class="bg-video" id="bgVideo" src="assets/video/menu-loop.mp4" poster="assets/img/menu-poster.jpg" muted loop playsinline preload="auto"></video>
+    </div>
+    <div class="fog fog-a"></div>
+    <div class="fog fog-b"></div>
+    <div class="moon-glow"></div>
+    <div class="lightning" id="lightning"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <!-- Particles (embers, magic motes, cursor trail, bursts) -->
+  <canvas id="fx"></canvas>
+
+  <!-- 1920x1080 design stage, scaled to fit -->
+  <div id="stage">
+
+    <!-- ============ SPLASH ============ -->
+    <section class="screen active" id="screen-splash">
+      <div class="splash-rays"></div>
+      <img class="splash-logo" src="assets/img/ui/logo.png" alt="Master of Monsters KING">
+      <div class="splash-press">اضغط في أي مكان لبدء الأسطورة</div>
+      <img class="splash-studio" src="assets/img/ui/groupy.png" alt="Groupy Games">
+    </section>
+
+    <!-- ============ INTRO VIDEO ============ -->
+    <section class="screen" id="screen-intro">
+      <video id="introVideo" src="assets/video/intro.mp4" playsinline preload="auto"></video>
+      <div class="letterbox top"></div><div class="letterbox bottom"></div>
+      <button class="skip-btn" id="skipIntro" data-sfx="click">تخطي ⟵</button>
+    </section>
+
+    <!-- ============ MAIN MENU ============ -->
+    <section class="screen" id="screen-menu">
+
+      <!-- Profile (top-left) -->
+      <div class="profile enter" style="--d:.05s">
+        <div class="medal avatar-medal" data-tip="الملف الشخصي: صورتك ومستواك وإحصائياتك">
+          <img src="assets/img/icons/avatar.png" alt="">
+          <span class="info-coin"></span>
+        </div>
+        <div class="vip-plate"><img src="assets/img/ui/vip.png" alt="VIP"><span>01</span></div>
+        <div class="ribbon"></div>
+        <div class="medal avatar-medal small" data-tip="الحساب الثاني / ضيف">
+          <img src="assets/img/icons/avatar.png" alt="">
+          <span class="info-coin"></span>
+        </div>
+      </div>
+
+      <!-- Top bar icons -->
+      <nav class="icon-row top-row">
+        <button class="medal enter" style="--d:.10s" data-action="language" data-tip="اللغة: اختر لغة اللعبة"><img src="assets/img/icons/language.png" alt=""><span class="info-coin"></span></button>
+        <button class="medal enter" style="--d:.14s" data-action="music" id="musicBtn" data-tip="أيقونة الصوت: اضغط لإيقاف الموسيقى أو تشغيلها"><img src="assets/img/icons/music.png" alt=""><img class="muted-x" src="assets/img/ui/muted-x.png" alt=""><span class="info-coin"></span></button>
+        <button class="medal enter" style="--d:.18s" data-action="soon" data-title="الحاسوب" data-tip="الحاسوب: إعدادات الاتصال والخوادم"><img src="assets/img/icons/computer.png" alt=""><span class="info-coin"></span></button>
+        <button class="medal enter" style="--d:.22s" data-action="soon" data-title="موسوعة اللعبة" data-tip="الموسوعة: أخبار اللعبة وشرح الوحوش والممالك"><img src="assets/img/icons/wiki.png" alt=""><span class="info-coin"></span></button>
+        <button class="medal enter" style="--d:.26s" data-action="soon" data-title="المكافأة اليومية" data-tip="المكافأة اليومية: اجمع جائزتك كل يوم"><img src="assets/img/icons/daily.png" alt=""><span class="info-coin"></span><span class="badge pulse">!</span></button>
+        <button class="medal enter" style="--d:.30s" data-action="soon" data-title="صانع الخرائط" data-tip="صانع الخرائط: صمم خرائطك ومعاركك"><img src="assets/img/icons/gamedev.png" alt=""><span class="info-coin"></span></button>
+        <button class="medal enter" style="--d:.34s" data-action="soon" data-title="التصنيف والبطولات" data-tip="التصنيف: ترتيب الأبطال والبطولات"><img src="assets/img/icons/ranking.png" alt=""><span class="info-coin"></span></button>
+        <button class="medal enter" style="--d:.38s" data-action="mail" data-tip="الرسائل: عند الضغط تظهر لوحة صندوق الرسائل"><img src="assets/img/icons/mail.png" alt=""><span class="info-coin"></span><span class="badge" id="mailBadge">3</span></button>
+      </nav>
+
+      <!-- Logo -->
+      <div class="logo-wrap enter" style="--d:.2s">
+        <img class="logo" src="assets/img/ui/logo.png" alt="Master of Monsters KING">
+        <div class="logo-shine"></div>
+      </div>
+
+      <!-- Main menu (right column) -->
+      <nav class="main-menu">
+        <button class="menu-item enter" style="--d:.45s" data-action="adventure" data-tip="مغامرات: ابدأ حملتك واختر قلعتك">
+          <span class="menu-label">مغامرات</span>
+          <span class="medal"><img src="assets/img/icons/adventure.png" alt=""></span>
+        </button>
+        <button class="menu-item enter" style="--d:.52s" data-action="soon" data-title="لعبة فردية" data-tip="لعبة فردية: قاتل ضد الذكاء الاصطناعي">
+          <span class="menu-label">لعبة فردية</span>
+          <span class="medal"><img src="assets/img/icons/single.png" alt=""></span>
+        </button>
+        <button class="menu-item enter" style="--d:.59s" data-action="soon" data-title="لعب مع الأصدقاء" data-tip="لعب مع الأصدقاء: ادعُ أصدقاءك إلى المعركة">
+          <span class="menu-label">لعب مع الأصدقاء</span>
+          <span class="medal"><img src="assets/img/icons/friends.png" alt=""></span>
+        </button>
+        <button class="menu-item enter" style="--d:.66s" data-action="soon" data-title="لعب مع العالم" data-tip="لعب مع العالم: واجه لاعبين من كل مكان">
+          <span class="menu-label">لعب مع العالم</span>
+          <span class="medal"><img src="assets/img/icons/world.png" alt=""></span>
+        </button>
+        <button class="menu-item enter" style="--d:.73s" data-action="soon" data-title="فتح لعبة محفوظة" data-tip="فتح لعبة محفوظة: أكمل من حيث توقفت">
+          <span class="menu-label">فتح لعبة محفوظة</span>
+          <span class="medal"><img src="assets/img/icons/load.png" alt=""></span>
+        </button>
+        <button class="menu-item danger enter" style="--d:.80s" data-action="exit" data-tip="خروج اللعبة">
+          <span class="menu-label">خروج اللعبة</span>
+          <span class="medal"><img src="assets/img/icons/exit.png" alt=""></span>
+        </button>
+      </nav>
+
+      <!-- Bottom bar icons -->
+      <nav class="icon-row bottom-row">
+        <button class="medal enter" style="--d:.60s" data-action="settings" data-tip="الإعدادات: الصوت والمؤشر والخلفية"><img src="assets/img/icons/settings.png" alt=""><span class="info-coin"></span></button>
+        <button class="medal enter" style="--d:.64s" data-action="help" data-tip="المساعدة: مرّر المؤشر فوق علامة التعجب لمعرفة وظيفة كل أيقونة"><img src="assets/img/icons/help.png" alt=""><span class="info-coin"></span></button>
+        <button class="medal enter" style="--d:.68s" data-action="soon" data-title="إضافة صديق" data-tip="إضافة صديق"><img src="assets/img/icons/addfriend.png" alt=""><span class="info-coin"></span></button>
+        <button class="medal enter" style="--d:.72s" data-action="soon" data-title="التحالفات" data-tip="التحالفات: انضم إلى تحالف أو أنشئ تحالفك"><img src="assets/img/icons/alliance.png" alt=""><span class="info-coin"></span></button>
+        <button class="medal enter" style="--d:.76s" data-action="soon" data-title="المتجر" data-tip="المتجر: الكنوز والعناصر النادرة"><img src="assets/img/icons/shop.png" alt=""><span class="info-coin"></span></button>
+      </nav>
+
+      <img class="studio-logo enter" style="--d:.9s" src="assets/img/ui/groupy.png" alt="Groupy Games">
+
+      <!-- Now playing -->
+      <div class="now-playing" id="nowPlaying"><span class="np-note">♫</span><span id="npTitle"></span></div>
+    </section>
+
+    <!-- ============ KEEP SELECT (Adventures) ============ -->
+    <section class="screen" id="screen-keeps">
+      <h1 class="screen-title">اختر قلعتك</h1>
+      <p class="screen-sub">كل قلعة تمنحك مؤشرها السحري الخاص</p>
+      <div class="keeps" id="keeps"></div>
+      <div class="screen-actions">
+        <button class="gold-btn" data-action="back">رجوع</button>
+        <button class="gold-btn primary" data-action="start-adventure">ابدأ المغامرة</button>
+      </div>
+    </section>
+
+    <!-- ============ PLACEHOLDER ============ -->
+    <section class="screen" id="screen-soon">
+      <div class="soon-card">
+        <h1 class="screen-title" id="soonTitle">—</h1>
+        <p class="screen-sub">هذه الساحة تُصاغ الآن في أفران الحدادين… قريبًا</p>
+        <button class="gold-btn" data-action="back">العودة إلى القائمة</button>
+      </div>
+    </section>
+
+    <!-- ============ PANELS (overlay inside stage) ============ -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Mailbox -->
+    <div class="panel" id="panel-mail" role="dialog" aria-label="صندوق الرسائل">
+      <div class="panel-frame">
+        <div class="panel-title"><span id="mailTitle">لوحة صندوق الرسائل</span></div>
+        <button class="close-x" data-action="close" aria-label="إغلاق"></button>
+        <div class="mail-side">
+          <button class="side-tab active" data-mailtab="inbox"><img src="assets/img/icons/mail.png" alt=""><span>صندوق الرسائل</span></button>
+          <button class="side-tab" data-mailtab="sent"><img src="assets/img/icons/send.png" alt=""><span>إرسال الرسائل</span></button>
+          <button class="side-tab" data-mailtab="compose"><img src="assets/img/icons/compose.png" alt=""><span>إنشاء رسالة</span></button>
+        </div>
+        <div class="mail-body">
+          <table class="mail-table" id="mailTable">
+            <thead><tr><th>العدد</th><th id="mailWhoCol">إسم المرسل</th><th>الموضوع</th><th id="mailStatusCol">تم الفتح / لا</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <div class="mail-read" id="mailRead" hidden>
+            <div class="mr-head"><div><b>إسم المرسل:</b> <span id="mrFrom"></span></div><div><b>الموضوع:</b> <span id="mrSubject"></span></div></div>
+            <div class="mr-text" id="mrText"></div>
+            <button class="gold-btn" data-action="mail-back">رجوع</button>
+          </div>
+          <form class="mail-compose" id="mailCompose" hidden>
+            <label>إلى المرسل: <input name="to" required placeholder="اسم اللاعب"></label>
+            <label>الموضوع: <input name="subject" required placeholder="عنوان الرسالة"></label>
+            <textarea name="body" rows="7" placeholder="اكتب رسالتك هنا…"></textarea>
+            <button class="gold-btn primary" type="submit">إرسال ✉</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="panel" id="panel-settings" role="dialog" aria-label="الإعدادات">
+      <div class="panel-frame">
+        <div class="panel-title"><span>الإعدادات</span></div>
+        <button class="close-x" data-action="close" aria-label="إغلاق"></button>
+        <div class="settings-body">
+          <label class="row">الموسيقى <input type="range" min="0" max="100" id="volMusic"><output id="volMusicOut"></output></label>
+          <label class="row">المؤثرات الصوتية <input type="range" min="0" max="100" id="volSfx"><output id="volSfxOut"></output></label>
+          <div class="row">المقطوعة
+            <div class="track-picker"><button class="mini" id="trackPrev">▶</button><span id="trackName"></span><button class="mini" id="trackNext">◀</button></div>
+          </div>
+          <label class="row">خلفية متحركة <input type="checkbox" id="optVideo"></label>
+          <label class="row">جزيئات النار والسحر <input type="checkbox" id="optFx"></label>
+          <label class="row">عرض المقدمة عند البدء <input type="checkbox" id="optIntro"></label>
+          <div class="row col">مؤشر الفأرة
+            <div class="cursor-picker" id="cursorPicker"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm -->
+    <div class="panel small" id="panel-confirm" role="dialog">
+      <div class="panel-frame">
+        <div class="panel-title"><span>خروج اللعبة</span></div>
+        <p class="confirm-text">هل تريد حقًا مغادرة المملكة أيها الملك؟</p>
+        <div class="screen-actions">
+          <button class="gold-btn" data-action="close">البقاء</button>
+          <button class="gold-btn danger" data-action="confirm-exit">خروج</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tooltip + toast -->
+    <div class="tooltip" id="tooltip"></div>
+    <div class="toast" id="toast"></div>
+
+    <!-- Screen transition -->
+    <div class="portal" id="portal"></div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
