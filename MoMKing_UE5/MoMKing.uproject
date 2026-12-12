@@ -1,0 +1,21 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.8",
+	"Category": "Game",
+	"Description": "Master of Monsters KING - Groupy Games",
+	"Modules": [
+		{
+			"Name": "MoMKing",
+			"Type": "Runtime",
+			"LoadingPhase": "Default",
+			"AdditionalDependencies": [ "Engine", "UMG", "EnhancedInput" ]
+		}
+	],
+	"Plugins": [
+		{ "Name": "EnhancedInput", "Enabled": true },
+		{ "Name": "PythonScriptPlugin", "Enabled": true },
+		{ "Name": "EditorScriptingUtilities", "Enabled": true },
+		{ "Name": "WmfMedia", "Enabled": true, "PlatformAllowList": [ "Win64" ] },
+		{ "Name": "ElectraPlayer", "Enabled": true }
+	]
+}
